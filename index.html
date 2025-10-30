@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>VibeMixer</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root{
+      --bg1:#0f172a; --bg2:#0b1220; --accent:#7c5cff;
+      --card:#0b1020cc; --glass:#ffffff10; --text:#e6eef8;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    html,body{height:100%;margin:0;background:linear-gradient(135deg,var(--bg1),var(--bg2));color:var(--text);}
+    .app{
+      min-height:100vh; display:grid; grid-template-columns:1fr 360px; gap:28px; padding:36px;
+      align-items:start;
+    }
+    .canvas{
+      position:relative; border-radius:16px; overflow:hidden; min-height:420px;
+      box-shadow: 0 10px 30px rgba(2,6,23,0.6);
+      background: radial-gradient( circle at 20% 20%, rgba(124,92,255,0.12), transparent 10%),
+                  linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.2));
+      display:flex; align-items:center; justify-content:center; flex-direction:column;
+      padding:28px;
+    }
+    .title{font-size:20px;font-weight:600;margin-bottom:8px}
+    .subtitle{font-size:13px;opacity:.9;margin-bottom:18px}
+    .controls{padding:18px;background:var(--card); border-radius:12px; backdrop-filter: blur(4px);}
+    .control-row{display:flex;gap:12px;align-items:center;margin-bottom:12px;}
+    label{font-size:13px;min-width:80px}
+    input[type="range"]{flex:1}
+    button{background:var(--accent);border:none;padding:10px 14px;border-radius:10px;color:white;font-weight:600;cursor:pointer}
+    .side{display:flex;flex-direction:column;gap:14px;}
+    .presets{background:var(--card);padding:12px;border-radius:12px;min-height:120px;}
+    .preset-item{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px}
+    .small{font-size:12px;opacity:.9}
+    .start-btn{width:100%;padding:12px;border-radius:12px;margin-top:12px}
+    footer{grid-column:1/-1;text-align:center;opacity:.6;margin-top:18px;font-size:13px}
+    /* animated gradient overlay */
+    .gradient {
+      position:absolute; inset:0; z-index:0; pointer-events:none;
+      background:linear-gradient(120deg, rgba(124,92,255,0.16), rgba(46,204,113,0.12), rgba(255,175,189,0.08));
+      mix-blend-mode:overlay; filter: blur(60px); transform:scale(1.1);
+      animation: drift 12s linear infinite;
+    }
+    @keyframes drift { 0%{transform:translateY(-8%) scale(1.05)}50%{transform:translateY(8%) scale(1.15)}100%{transform:translateY(-8%) scale(1.05)} }
+    /* responsive */
+    @media (max-width:900px){ .app{grid-template-columns:1fr; padding:18px} .side{order:2} }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="canvas" id="canvas">
+      <div class="gradient"></div>
+      <div style="position:relative;z-index:1;text-align:center;max-width:720px">
+        <div class="title">VibeMixer</div>
+        <div class="subtitle">Blend simple ambient layers — tweak tone, width and motion. Save presets.</div>
+        <div class="controls" id="controls">
+          <div class="control-row">
+            <label>Layer A</label>
+            <input type="range" id="aGain" min="0" max="1" step="0.01" value="0.6">
+            <span class="small" id="aGainLabel">0.60</span>
+          </div>
+          <div class="control-row">
+            <label>Layer B</label>
+            <input type="range" id="bGain" min="0" max="1" step="0.01" value="0.4">
+            <span class="small" id="bGainLabel">0.40</span>
+          </div>
+          <div class="control-row">
+            <label>Tone</label>
+            <input type="range" id="tone" min="100" max="2000" step="1" value="420">
+            <span class="small" id="toneLabel">420 Hz</span>
+          </div>
+          <div class="control-row">
+            <label>Motion</label>
+            <input type="range" id="motion" min="0" max="1" step="0.01" value="0.35">
+            <span class="small" id="motionLabel">0.35</span>
+          </div>
+          <button id="start" class="start-btn">Start</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="presets">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <strong>Presets</strong>
+          <button id="savePreset" style="padding:6px 8px;font-size:13px">Save</button>
+        </div>
+        <div id="presetList">No presets yet</div>
+      </div>
+
+      <div style="padding:12px;background:var(--card);border-radius:12px">
+        <div style="font-weight:600;margin-bottom:8px">Quick moods</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="mood" data-a="0.8" data-b="0.3" data-tone="300" data-motion="0.3">Calm</button>
+          <button class="mood" data-a="0.6" data-b="0.6" data-tone="520" data-motion="0.5">Warm</button>
+          <button class="mood" data-a="0.3" data-b="0.9" data-tone="1400" data-motion="0.7">Airy</button>
+        </div>
+      </div>
+    </aside>
+
+    <footer>VibeMixer • Pure client side • Save presets to your browser</footer>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
